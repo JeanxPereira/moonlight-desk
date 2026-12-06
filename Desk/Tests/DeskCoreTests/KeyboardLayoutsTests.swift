@@ -43,7 +43,7 @@ final class KeyboardLayoutsTests: XCTestCase {
     func testSymbolsLayerHasDigitsAndProgrammingSymbols() {
         for mode in modes {
             let a = actions(KeyboardLayouts.panels(mode: mode, layer: .symbols))
-            for c in "1234567890/\|-_=+[]{}()<>;:'\"`~@#$%&*" {
+            for c in "1234567890/\\|-_=+[]{}()<>;:'\"`~@#$%&*" {
                 XCTAssertTrue(a.contains(.char(String(c))), "\(mode) missing \(c)")
             }
             for need: KeyAction in [.layerToggle, .key(.backspace), .key(.enter), .char(" "), .key(.esc), .key(.tab), .modifier(.ctrl)] {
