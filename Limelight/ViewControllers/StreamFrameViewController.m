@@ -13,6 +13,10 @@
 #import "ControllerSupport.h"
 #import "DataManager.h"
 
+#if !TARGET_OS_TV
+@import DeskUI;
+#endif
+
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <arpa/inet.h>
@@ -209,6 +213,10 @@
     [self.view addSubview:_stageLabel];
     [self.view addSubview:_spinner];
     [self.view addSubview:_tipLabel];
+
+#if !TARGET_OS_TV
+    Log(LOG_I, @"Desk: %@", [DeskOverlay ping]);
+#endif
 }
 
 - (UIView *)viewForZoomingInScrollView:(UIScrollView *)scrollView {
