@@ -8,6 +8,10 @@
 
 #import "AppDelegate.h"
 
+#if !TARGET_OS_TV
+@import DeskUI;
+#endif
+
 @implementation AppDelegate
 
 @synthesize managedObjectContext = _managedObjectContext;
@@ -27,6 +31,7 @@ static NSString* DB_NAME = @"Limelight_iOS.sqlite";
     UIApplicationShortcutItem* shortcut = [launchOptions valueForKey:UIApplicationLaunchOptionsShortcutItemKey];
     if (shortcut != nil) {
         _pcUuidToLoad = (NSString*)[shortcut.userInfo objectForKey:@"UUID"];
+        _directConnect = YES;
     }
 #endif
     return YES;
@@ -35,7 +40,20 @@ static NSString* DB_NAME = @"Limelight_iOS.sqlite";
 #if !TARGET_OS_TV
 - (void)application:(UIApplication *)application performActionForShortcutItem:(UIApplicationShortcutItem *)shortcutItem completionHandler:(void (^)(BOOL succeeded))completionHandler {
     _pcUuidToLoad = (NSString*)[shortcutItem.userInfo objectForKey:@"UUID"];
+    _directConnect = YES;
     _shortcutCompletionHandler = completionHandler;
+}
+
+- (BOOL)application:(UIApplication *)app openURL:(NSURL *)url options:(NSDictionary<UIApplicationOpenURLOptionsKey,id> *)options {
+    NSString* host = [DeskDirectConnect hostQueryFromURL:url];
+    if (host == nil) {
+        return NO;
+    }
+    
+    _pcNameToLoad = host;
+    _directConnect = YES;
+    [[NSNotificationCenter defaultCenter] postNotificationName:DeskDirectConnect.requestedNotification object:nil];
+    return YES;
 }
 #endif
 

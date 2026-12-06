@@ -29,6 +29,10 @@
 
 #if !TARGET_OS_TV
 #import "SettingsViewController.h"
+
+#if !TARGET_OS_TV
+@import DeskUI;
+#endif
 #else
 #import <sys/utsname.h>
 #endif
@@ -1049,31 +1053,172 @@ static NSMutableSet* hostList;
 {
     // Check if we have a pending shortcut action
     AppDelegate* delegate = (AppDelegate*)[UIApplication sharedApplication].delegate;
-    if (delegate.pcUuidToLoad != nil) {
-        // Find the host it corresponds to
-        TemporaryHost* matchingHost = nil;
-        for (TemporaryHost* host in hostList) {
-            if ([host.uuid isEqualToString:delegate.pcUuidToLoad]) {
-                matchingHost = host;
-                break;
-            }
-        }
-        
-        // Clear the pending shortcut action
-        delegate.pcUuidToLoad = nil;
-        
-        // Complete the request
-        if (delegate.shortcutCompletionHandler != nil) {
-            delegate.shortcutCompletionHandler(matchingHost != nil);
-            delegate.shortcutCompletionHandler = nil;
-        }
-        
-        if (matchingHost != nil && _selectedHost != matchingHost) {
-            // Navigate to the host page
-            [self hostClicked:matchingHost view:nil];
+    NSString* wantedUuid = delegate.pcUuidToLoad;
+    NSString* wantedName = delegate.pcNameToLoad;
+    BOOL directConnect = delegate.directConnect;
+    if (wantedUuid == nil && wantedName == nil) {
+        return;
+    }
+    
+    // Find the host it corresponds to
+    TemporaryHost* matchingHost = nil;
+    for (TemporaryHost* host in hostList) {
+        if ((wantedUuid != nil && [host.uuid isEqualToString:wantedUuid]) ||
+            (wantedName != nil && ([host.uuid isEqualToString:wantedName] ||
+                                   (host.name != nil && [host.name caseInsensitiveCompare:wantedName] == NSOrderedSame)))) {
+            matchingHost = host;
+            break;
         }
     }
+    
+    // Clear the pending shortcut action
+    delegate.pcUuidToLoad = nil;
+    delegate.pcNameToLoad = nil;
+    delegate.directConnect = NO;
+    
+    // Complete the request
+    if (delegate.shortcutCompletionHandler != nil) {
+        delegate.shortcutCompletionHandler(matchingHost != nil);
+        delegate.shortcutCompletionHandler = nil;
+    }
+    
+#if !TARGET_OS_TV
+    if (directConnect) {
+        if (matchingHost != nil) {
+            [self connectDirectlyToHost:matchingHost];
+        }
+        else {
+            NSString* message = wantedName != nil ?
+                [NSString stringWithFormat:@"Nenhum PC salvo se chama \"%@\".", wantedName] :
+                @"Este PC não está mais na lista.";
+            UIAlertController* alert = [UIAlertController alertControllerWithTitle:@"PC não encontrado"
+                                                                           message:message
+                                                                    preferredStyle:UIAlertControllerStyleAlert];
+            [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+            [[self activeViewController] presentViewController:alert animated:YES completion:nil];
+        }
+        return;
+    }
+#endif
+    
+    if (matchingHost != nil && _selectedHost != matchingHost) {
+        // Navigate to the host page
+        [self hostClicked:matchingHost view:nil];
+    }
 }
+
+#if !TARGET_OS_TV
+// Streams the host without stopping at its app list. The app already running
+// there is resumed; with none running, Desktop is started.
+- (void)connectDirectlyToHost:(TemporaryHost*)host {
+    Log(LOG_I, @"Connecting directly to host: %@", host.name);
+    
+    // Only touched on the main thread. Whichever of the timeout and the
+    // requests completes first decides the outcome.
+    __block BOOL finished = NO;
+    void (^finish)(NSString*, TemporaryApp*) = ^(NSString* failure, TemporaryApp* app) {
+        if (finished) {
+            return;
+        }
+        finished = YES;
+        
+        if (app != nil) {
+            [self prepareToStreamApp:app];
+            [self hideLoadingFrame:^{
+                [self performSegueWithIdentifier:@"createStreamFrame" sender:nil];
+            }];
+            return;
+        }
+        
+        UIAlertController* alert = [UIAlertController alertControllerWithTitle:[NSString stringWithFormat:@"Não foi possível conectar a %@", host.name]
+                                                                       message:failure
+                                                                preferredStyle:UIAlertControllerStyleAlert];
+        [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:^(UIAlertAction* action) {
+            // Leave the user on the host page, where pairing and wake are available
+            [self hostClicked:host view:nil];
+        }]];
+        [self hideLoadingFrame:^{
+            [[self activeViewController] presentViewController:alert animated:YES completion:nil];
+        }];
+    };
+    void (^finishOnMain)(NSString*, TemporaryApp*) = ^(NSString* failure, TemporaryApp* app) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            finish(failure, app);
+        });
+    };
+    
+    [self showLoadingFrame:^{
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 10 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+            finish(@"O PC não respondeu em 10 segundos.", nil);
+        });
+        
+        dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
+            // Wait for the PC's status to be known, for as long as the timeout allows
+            NSDate* deadline = [NSDate dateWithTimeIntervalSinceNow:10];
+            while (host.state == StateUnknown && [deadline timeIntervalSinceNow] > 0) {
+                usleep(100 * 1000);
+            }
+            if (host.state != StateOnline) {
+                finishOnMain(@"O PC está offline.", nil);
+                return;
+            }
+            
+            HttpManager* hMan = [[HttpManager alloc] initWithHost:host];
+            ServerInfoResponse* serverInfoResp = [[ServerInfoResponse alloc] init];
+            [self->_discMan pauseDiscoveryForHost:host];
+            [hMan executeRequestSynchronously:[HttpRequest requestForResponse:serverInfoResp withUrlRequest:[hMan newServerInfoRequest:false]
+                                                                fallbackError:401 fallbackRequest:[hMan newHttpServerInfoRequest]]];
+            [self->_discMan resumeDiscoveryForHost:host];
+            if (![serverInfoResp isStatusOk]) {
+                finishOnMain(serverInfoResp.statusMessage ?: @"O PC não respondeu.", nil);
+                return;
+            }
+            [serverInfoResp populateHost:host];
+            if (host.pairState != PairStatePaired) {
+                finishOnMain(@"Este PC ainda não está pareado.", nil);
+                return;
+            }
+            
+            [self->_discMan pauseDiscoveryForHost:host];
+            AppListResponse* appListResp = [ConnectionHelper getAppListForHost:host];
+            [self->_discMan resumeDiscoveryForHost:host];
+            if (![appListResp isStatusOk] || [appListResp getAppList] == nil) {
+                finishOnMain(appListResp.statusMessage ?: @"Não foi possível ler a lista de apps.", nil);
+                return;
+            }
+            
+            dispatch_async(dispatch_get_main_queue(), ^{
+                if (finished) {
+                    return;
+                }
+                [self updateApplist:[appListResp getAppList] forHost:host];
+                
+                NSArray<TemporaryApp*>* apps = [host.appList allObjects];
+                NSMutableArray<NSString*>* ids = [NSMutableArray array];
+                NSMutableArray<NSString*>* names = [NSMutableArray array];
+                for (TemporaryApp* app in apps) {
+                    [ids addObject:app.id ?: @""];
+                    [names addObject:app.name ?: @""];
+                }
+                NSString* appId = [DeskDirectConnect pickAppIdWithIds:ids names:names currentGame:host.currentGame];
+                
+                TemporaryApp* chosen = nil;
+                for (TemporaryApp* app in apps) {
+                    if (appId != nil && [app.id isEqualToString:appId]) {
+                        chosen = app;
+                        break;
+                    }
+                }
+                finish(chosen != nil ? nil : @"Nenhum app disponível.", chosen);
+            });
+        });
+    }];
+}
+
+- (void)deskDirectConnectRequested {
+    [self handlePendingShortcutAction];
+}
+#endif
 
 -(void)handleReturnToForeground
 {
@@ -1119,6 +1264,13 @@ static NSMutableSet* hostList;
                                              selector: @selector(handleEnterBackground)
                                                  name: UIApplicationWillResignActiveNotification
                                                object: nil];
+    
+#if !TARGET_OS_TV
+    [[NSNotificationCenter defaultCenter] addObserver: self
+                                             selector: @selector(deskDirectConnectRequested)
+                                                 name: DeskDirectConnect.requestedNotification
+                                               object: nil];
+#endif
 }
 
 - (void)viewWillAppear:(BOOL)animated

@@ -12,6 +12,10 @@
 
 @property (strong, nonatomic) UIWindow *window;
 @property (strong, nonatomic) NSString *pcUuidToLoad;
+// Host requested by URL, as a name or a UUID
+@property (strong, nonatomic) NSString *pcNameToLoad;
+// Whether the pending host should be streamed right away instead of just shown
+@property (nonatomic) BOOL directConnect;
 @property (strong, nonatomic) void (^shortcutCompletionHandler)(BOOL);
 
 @property (readonly, strong, nonatomic) NSManagedObjectContext *managedObjectContext;
