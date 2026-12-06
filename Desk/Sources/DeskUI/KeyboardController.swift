@@ -43,7 +43,8 @@ final class KeyboardController: NSObject {
             panel.stick?.onRelease = { [weak self] didStep in self?.stickReleased(didStep: didStep) }
             panel.translatesAutoresizingMaskIntoConstraints = false
             panel.isHidden = !isVisible
-            host.addSubview(panel)
+            // Below the handle and the control bar.
+            host.insertSubview(panel, at: 0)
             NSLayoutConstraint.activate(constraints(for: panel))
             panel.refresh(state)
             return panel
@@ -86,6 +87,13 @@ final class KeyboardController: NSObject {
         guard wanted != mode else { return }
         mode = wanted
         build()
+
+        guard isVisible, !UIAccessibility.isReduceMotionEnabled else { return }
+        let panels = panels
+        panels.forEach { $0.alpha = 0 }
+        UIView.animate(withDuration: 0.2) {
+            panels.forEach { $0.alpha = 1 }
+        }
     }
 
     // MARK: - Visibility
