@@ -13,6 +13,8 @@
 #import <VideoToolbox/VideoToolbox.h>
 #import <AVFoundation/AVFoundation.h>
 
+@import DeskUI;
+
 @implementation SettingsViewController {
     NSInteger _bitrate;
     NSInteger _lastSelectedResolutionIndex;
@@ -263,6 +265,52 @@ BOOL isCustomResolution(CGSize res) {
     [self.bitrateSlider addTarget:self action:@selector(bitrateSliderMoved) forControlEvents:UIControlEventValueChanged];
     [self updateBitrateText];
     [self updateResolutionDisplayViewText];
+    [self addDeskSettings];
+}
+
+// Desk rows are appended below the lowest storyboard row.
+- (void) addDeskSettings {
+    CGFloat y = 0;
+    UILabel* styleSource = nil;
+    for (UIView* view in self.scrollView.subviews) {
+        y = MAX(y, CGRectGetMaxY(view.frame));
+        if (styleSource == nil && [view isKindOfClass:[UILabel class]]) {
+            styleSource = (UILabel*)view;
+        }
+    }
+
+    UILabel* glassLabel = [self deskLabelWithText:@"Liquid Glass" y:y + 16 styleSource:styleSource];
+    UISwitch* glassSwitch = [[UISwitch alloc] init];
+    glassSwitch.on = DeskDefaults.glassEnabled;
+    glassSwitch.onTintColor = self.touchModeSelector.selectedSegmentTintColor;
+    glassSwitch.frame = CGRectMake(16, CGRectGetMaxY(glassLabel.frame) + 6, glassSwitch.frame.size.width, glassSwitch.frame.size.height);
+    [glassSwitch addTarget:self action:@selector(deskGlassChanged:) forControlEvents:UIControlEventValueChanged];
+    [self.scrollView addSubview:glassSwitch];
+
+    UILabel* layoutLabel = [self deskLabelWithText:@"Layout do teclado do PC" y:CGRectGetMaxY(glassSwitch.frame) + 16 styleSource:styleSource];
+    UISegmentedControl* layoutSelector = [[UISegmentedControl alloc] initWithItems:@[@"ABNT2", @"US"]];
+    layoutSelector.selectedSegmentIndex = [DeskDefaults.hostLayoutRaw isEqualToString:@"us"] ? 1 : 0;
+    layoutSelector.selectedSegmentTintColor = self.touchModeSelector.selectedSegmentTintColor;
+    layoutSelector.frame = CGRectMake(16, CGRectGetMaxY(layoutLabel.frame) + 6, 220, 32);
+    [layoutSelector addTarget:self action:@selector(deskHostLayoutChanged:) forControlEvents:UIControlEventValueChanged];
+    [self.scrollView addSubview:layoutSelector];
+}
+
+- (UILabel*) deskLabelWithText:(NSString*)text y:(CGFloat)y styleSource:(UILabel*)styleSource {
+    UILabel* label = [[UILabel alloc] initWithFrame:CGRectMake(22, y, 260, 21)];
+    label.text = text;
+    label.font = styleSource != nil ? styleSource.font : [UIFont boldSystemFontOfSize:17];
+    label.textColor = styleSource != nil ? styleSource.textColor : [UIColor whiteColor];
+    [self.scrollView addSubview:label];
+    return label;
+}
+
+- (void) deskGlassChanged:(UISwitch*)sender {
+    DeskDefaults.glassEnabled = sender.on;
+}
+
+- (void) deskHostLayoutChanged:(UISegmentedControl*)sender {
+    DeskDefaults.hostLayoutRaw = sender.selectedSegmentIndex == 1 ? @"us" : @"abnt2";
 }
 
 - (void) touchModeChanged {
