@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(CoreGraphics)
+import CoreGraphics
+#endif
 
 /// Geometry of a zoomed stream inside its scroll view.
 public enum ZoomMath {
@@ -7,11 +10,11 @@ public enum ZoomMath {
         guard contentSize.width > 0, contentSize.height > 0 else {
             return CGRect(x: 0, y: 0, width: 1, height: 1)
         }
+        let width: CGFloat = min(boundsSize.width / contentSize.width, 1)
+        let height: CGFloat = min(boundsSize.height / contentSize.height, 1)
         return CGRect(
-            x: offset.x / contentSize.width,
-            y: offset.y / contentSize.height,
-            width: min(boundsSize.width / contentSize.width, 1),
-            height: min(boundsSize.height / contentSize.height, 1))
+            x: offset.x / contentSize.width, y: offset.y / contentSize.height,
+            width: width, height: height)
     }
 
     /// Offset that centres the view on `p`, a point of the content in 0...1, kept in range.
