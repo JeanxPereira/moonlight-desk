@@ -14,6 +14,16 @@ final class KeyboardController: NSObject {
     private var panels: [KeyboardPanelView] = []
     private(set) var isVisible = false
 
+    /// Called after the keyboard is shown, hidden or changes mode.
+    var onChange: (() -> Void)?
+
+    /// Height of the stream hidden behind the keyboard. Only the full keyboard covers it.
+    var coveredHeight: CGFloat {
+        guard isVisible, mode == .full, let panel = panels.first else { return 0 }
+        host.layoutIfNeeded()
+        return panel.bounds.height + 6
+    }
+
     init(host: UIView, sink: DeskInputSink) {
         self.host = host
         self.sink = sink
@@ -87,6 +97,7 @@ final class KeyboardController: NSObject {
         guard wanted != mode else { return }
         mode = wanted
         build()
+        onChange?()
 
         guard isVisible, !UIAccessibility.isReduceMotionEnabled else { return }
         let panels = panels
@@ -133,6 +144,7 @@ final class KeyboardController: NSObject {
                 }
             }
         }
+        onChange?()
     }
 
     private func offscreen(_ panel: KeyboardPanelView) -> CGAffineTransform {

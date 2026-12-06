@@ -197,11 +197,31 @@
                                                object: nil];
 #endif
     
+#if TARGET_OS_TV
     // Only enable scroll and zoom in absolute touch mode
-    if (_settings.absoluteTouchMode) {
+    BOOL useScrollView = _settings.absoluteTouchMode;
+#else
+    // Zoom works in both touch modes
+    BOOL useScrollView = YES;
+#endif
+    if (useScrollView) {
         _scrollView = [[UIScrollView alloc] initWithFrame:self.view.frame];
 #if !TARGET_OS_TV
-        [_scrollView.panGestureRecognizer setMinimumNumberOfTouches:2];
+        _scrollView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
+        if (_settings.absoluteTouchMode) {
+            [_scrollView.panGestureRecognizer setMinimumNumberOfTouches:2];
+        }
+        else {
+            // In relative mode two fingers scroll the host, so only the pinch
+            // moves the stream. Touches must reach the stream view right away.
+            _scrollView.panGestureRecognizer.enabled = NO;
+            _scrollView.delaysContentTouches = NO;
+            
+            // The on-screen controls take two finger gestures for themselves
+            if ([_streamView getCurrentOscState] != OnScreenControlsLevelOff) {
+                _scrollView.pinchGestureRecognizer.enabled = NO;
+            }
+        }
 #endif
         [_scrollView setShowsHorizontalScrollIndicator:NO];
         [_scrollView setShowsVerticalScrollIndicator:NO];
@@ -256,6 +276,16 @@
 - (UIView *)viewForZoomingInScrollView:(UIScrollView *)scrollView {
     return _streamView;
 }
+
+#if !TARGET_OS_TV
+- (void)scrollViewDidZoom:(UIScrollView *)scrollView {
+    [_deskOverlay scrollViewDidChange];
+}
+
+- (void)scrollViewDidScroll:(UIScrollView *)scrollView {
+    [_deskOverlay scrollViewDidChange];
+}
+#endif
 
 - (void)willMoveToParentViewController:(UIViewController *)parent {
     // Only cleanup when we're being destroyed

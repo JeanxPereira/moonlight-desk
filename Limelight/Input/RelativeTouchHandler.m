@@ -19,6 +19,7 @@ static const int REFERENCE_HEIGHT = 720;
     BOOL isDragging;
     NSTimer* dragTimer;
     NSUInteger peakTouchCount;
+    CGFloat twoFingerStartDistance;
     
 #if TARGET_OS_TV
     UIGestureRecognizer* remotePressRecognizer;
@@ -77,6 +78,7 @@ static const int REFERENCE_HEIGHT = 720;
         CGPoint secondLocation = [[[[event allTouches] allObjects] objectAtIndex:1] locationInView:view];
         
         originalLocation = touchLocation = CGPointMake((firstLocation.x + secondLocation.x) / 2, (firstLocation.y + secondLocation.y) / 2);
+        twoFingerStartDistance = hypot(firstLocation.x - secondLocation.x, firstLocation.y - secondLocation.y);
     }
 }
 
@@ -107,7 +109,10 @@ static const int REFERENCE_HEIGHT = 720;
         CGPoint secondLocation = [[[[event allTouches] allObjects] objectAtIndex:1] locationInView:view];
         
         CGPoint avgLocation = CGPointMake((firstLocation.x + secondLocation.x) / 2, (firstLocation.y + secondLocation.y) / 2);
-        if (touchLocation.y != avgLocation.y) {
+        // Fingers moving apart or together are pinching to zoom, not scrolling
+        CGFloat distance = hypot(firstLocation.x - secondLocation.x, firstLocation.y - secondLocation.y);
+        BOOL isPinching = fabs(distance - twoFingerStartDistance) > 10;
+        if (!isPinching && touchLocation.y != avgLocation.y) {
             LiSendHighResScrollEvent((avgLocation.y - touchLocation.y) * 10);
         }
 
