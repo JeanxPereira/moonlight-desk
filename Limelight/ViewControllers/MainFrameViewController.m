@@ -1369,6 +1369,9 @@ static NSMutableSet* hostList;
     }
     
     [UIApplication sharedApplication].shortcutItems = quickActions;
+    
+    // The same hosts are offered as the parameter of the Connect to PC shortcut
+    [DeskIntentsBridge refresh];
 #endif
 }
 

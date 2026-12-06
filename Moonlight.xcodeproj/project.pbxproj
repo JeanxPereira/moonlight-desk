@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		DE5C000A0000000000000001 /* DeskHosts.m in Sources */ = {isa = PBXBuildFile; fileRef = DE5C00090000000000000001 /* DeskHosts.m */; };
+		DE5C000C0000000000000001 /* DeskIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE5C000B0000000000000001 /* DeskIntents.swift */; };
 		DE5C00060000000000000001 /* DeskBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = DE5C00050000000000000001 /* DeskBridge.m */; };
 		693B3A9B218638CD00982F7B /* Settings.bundle in Resources */ = {isa = PBXBuildFile; fileRef = 693B3A9A218638CD00982F7B /* Settings.bundle */; };
 		98181BE92791277400E43572 /* libSDL2.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 98181BE82791275D00E43572 /* libSDL2.a */; };
@@ -172,6 +174,9 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		DE5C00080000000000000001 /* DeskHosts.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = DeskHosts.h; sourceTree = "<group>"; };
+		DE5C00090000000000000001 /* DeskHosts.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = DeskHosts.m; sourceTree = "<group>"; };
+		DE5C000B0000000000000001 /* DeskIntents.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DeskIntents.swift; sourceTree = "<group>"; };
 		DE5C00040000000000000001 /* DeskBridge.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = DeskBridge.h; sourceTree = "<group>"; };
 		DE5C00050000000000000001 /* DeskBridge.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = DeskBridge.m; sourceTree = "<group>"; };
 		566E9D2B2770B23A00EF7BFE /* Moonlight v1.7.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "Moonlight v1.7.xcdatamodel"; sourceTree = "<group>"; };
@@ -375,6 +380,9 @@
 			children = (
 				DE5C00040000000000000001 /* DeskBridge.h */,
 				DE5C00050000000000000001 /* DeskBridge.m */,
+				DE5C00080000000000000001 /* DeskHosts.h */,
+				DE5C00090000000000000001 /* DeskHosts.m */,
+				DE5C000B0000000000000001 /* DeskIntents.swift */,
 			);
 			path = Desk;
 			sourceTree = "<group>";
@@ -927,6 +935,8 @@
 				FB89462D19F646E200339C8A /* MDNSManager.m in Sources */,
 				FB89462B19F646E200339C8A /* StreamView.m in Sources */,
 				DE5C00060000000000000001 /* DeskBridge.m in Sources */,
+				DE5C000A0000000000000001 /* DeskHosts.m in Sources */,
+				DE5C000C0000000000000001 /* DeskIntents.swift in Sources */,
 				FB4678FA1A55FFAD00377732 /* DiscoveryManager.m in Sources */,
 				98D5856D1C0EA79600F6CC00 /* TemporaryHost.m in Sources */,
 				FB89463519F646E200339C8A /* MainFrameViewController.m in Sources */,
