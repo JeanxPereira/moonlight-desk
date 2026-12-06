@@ -28,6 +28,10 @@
      interactionDelegate:(id<UserInteractionDelegate>)interactionDelegate
                   config:(StreamConfiguration*)streamConfig;
 - (void) showOnScreenControls;
+
+// When set, a three finger tap calls this instead of toggling the system keyboard.
+@property (nonatomic, copy) void (^threeFingerTapHandler)(void);
+- (void) toggleSystemKeyboard;
 - (OnScreenControlsLevel) getCurrentOscState;
 
 #if !TARGET_OS_TV

@@ -14,7 +14,7 @@
 #import "DataManager.h"
 
 #if !TARGET_OS_TV
-@import DeskUI;
+#import "DeskBridge.h"
 #endif
 
 #include <sys/socket.h>
@@ -33,6 +33,11 @@
 @property(readonly, nonatomic) float refreshRate;
 - (id)initWithRefreshRate:(float)arg1 videoDynamicRange:(int)arg2;
 @end
+
+#if !TARGET_OS_TV
+@interface StreamFrameViewController () <DeskOverlayDelegate>
+@end
+#endif
 
 @implementation StreamFrameViewController {
     ControllerSupport *_controllerSupport;
@@ -54,6 +59,8 @@
     
 #if !TARGET_OS_TV
     UIScreenEdgePanGestureRecognizer *_exitSwipeRecognizer;
+    DeskBridge *_deskBridge;
+    DeskOverlay *_deskOverlay;
 #endif
 }
 
@@ -210,14 +217,41 @@
         [self.view addSubview:_streamView];
     }
     
+#if !TARGET_OS_TV
+    // The Desk overlay sits above the stream and below the connection status views
+    _deskBridge = [[DeskBridge alloc] init];
+    _deskOverlay = [[DeskOverlay alloc] initWithContainer:self.view scrollView:_scrollView sink:_deskBridge delegate:self];
+    __weak typeof(self) weakSelf = self;
+    _streamView.threeFingerTapHandler = ^{
+        [weakSelf deskToggleKeyboard];
+    };
+#endif
+    
     [self.view addSubview:_stageLabel];
     [self.view addSubview:_spinner];
     [self.view addSubview:_tipLabel];
+}
 
 #if !TARGET_OS_TV
-    Log(LOG_I, @"Desk: %@", [DeskOverlay ping]);
-#endif
+- (void)deskToggleKeyboard {
+    [_deskOverlay toggleKeyboard];
 }
+
+- (void)deskRequestSystemKeyboard {
+    [_streamView toggleSystemKeyboard];
+}
+
+- (void)deskRequestExit {
+    [self returnToMainFrame];
+}
+
+- (void)tearDownDesk {
+    _streamView.threeFingerTapHandler = nil;
+    [_deskBridge invalidate];
+    [_deskOverlay teardown];
+    _deskOverlay = nil;
+}
+#endif
 
 - (UIView *)viewForZoomingInScrollView:(UIScrollView *)scrollView {
     return _streamView;
@@ -226,6 +260,9 @@
 - (void)willMoveToParentViewController:(UIViewController *)parent {
     // Only cleanup when we're being destroyed
     if (parent == nil) {
+#if !TARGET_OS_TV
+        [self tearDownDesk];
+#endif
         [_controllerSupport cleanup];
         [UIApplication sharedApplication].idleTimerDisabled = NO;
         [_streamMan stopStream];
@@ -314,6 +351,10 @@
 }
 
 - (void) returnToMainFrame {
+#if !TARGET_OS_TV
+    [self tearDownDesk];
+#endif
+    
     // Reset display mode back to default
     [self updatePreferredDisplayMode:NO];
     
