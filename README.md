@@ -1,3 +1,33 @@
+# Moonlight Desk
+
+Moonlight Desk is a fork of [Moonlight for iOS](https://github.com/moonlight-stream/moonlight-ios) made for working on a remote PC from an iPhone, rather than for playing games on it. It streams from [Sunshine](https://github.com/LizardByte/Sunshine) exactly as Moonlight does and adds the controls a desktop session needs.
+
+## What it adds
+
+* **A keyboard for desktop work.** A three finger tap shows a translucent keyboard over the stream. It has a row of desktop keys (Esc, Tab, Ctrl, Alt, Win, Fn), a symbols layer with the characters used in code, and a function key layer. Modifiers apply to the next key with one tap and stay locked with a double tap.
+* **Full and split layouts.** The full layout covers the lower half of the screen. The split layout puts the keys in two panels at the sides, for typing with both thumbs while the middle of the screen stays visible.
+* **An arrow stick.** Dragging it repeats the arrow keys, faster near the rim. With Fn it sends Home, End, Page Up and Page Down.
+* **A control bar.** A small floating button opens a bar to show or hide the keyboard, switch its layout, open the iOS keyboard, reset the zoom and leave the stream. The button can be dragged to either side of the screen.
+* **Zoom in both touch modes.** Pinching zooms the stream in trackpad mode too. A minimap shows the visible area and moves it when touched. With the full keyboard open, the stream can be moved up so that its lower part clears the keys.
+* **Direct connection.** Choosing a PC from the app icon's quick actions, opening `moonlightdesk://connect?host=NAME`, or running the Connect to PC action from the Shortcuts app starts the stream without stopping at the app list. An app already running on the PC is resumed, otherwise Desktop is started.
+* **Liquid Glass.** The floating controls use Liquid Glass. It can be turned off in the app settings, and it follows the Reduce Transparency setting.
+
+Text typed without Ctrl, Alt or Win is sent as text, so it does not depend on the keyboard layout of the PC. Shortcuts are sent as key codes, and the PC layout (ABNT2 or US) is chosen in the app settings.
+
+## Installing
+
+Moonlight Desk requires iOS 26. It is installed with [AltStore](https://altstore.io) from this source:
+
+```
+https://github.com/JeanxPereira/moonlight-desk/releases/latest/download/source.json
+```
+
+The same file is attached to every [release](https://github.com/JeanxPereira/moonlight-desk/releases), next to the `.ipa`.
+
+## License and credits
+
+Moonlight Desk is licensed under the GPLv3, like the project it is based on. The streaming, pairing and input code is the work of the [Moonlight](https://moonlight-stream.org) contributors. The rest of this file is the README of Moonlight for iOS/tvOS.
+
 # Moonlight iOS/tvOS
 
 [![CI](https://github.com/moonlight-stream/moonlight-ios/actions/workflows/ci.yml/badge.svg)](https://github.com/moonlight-stream/moonlight-ios/actions/workflows/ci.yml)
