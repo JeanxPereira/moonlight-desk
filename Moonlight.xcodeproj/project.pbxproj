@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		DE5C000E0000000000000001 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = DE5C000D0000000000000001 /* AppIcon.icon */; };
 		DE5C000A0000000000000001 /* DeskHosts.m in Sources */ = {isa = PBXBuildFile; fileRef = DE5C00090000000000000001 /* DeskHosts.m */; };
 		DE5C000C0000000000000001 /* DeskIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE5C000B0000000000000001 /* DeskIntents.swift */; };
 		DE5C00060000000000000001 /* DeskBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = DE5C00050000000000000001 /* DeskBridge.m */; };
@@ -174,6 +175,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		DE5C000D0000000000000001 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		DE5C00080000000000000001 /* DeskHosts.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = DeskHosts.h; sourceTree = "<group>"; };
 		DE5C00090000000000000001 /* DeskHosts.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = DeskHosts.m; sourceTree = "<group>"; };
 		DE5C000B0000000000000001 /* DeskIntents.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DeskIntents.swift; sourceTree = "<group>"; };
@@ -378,6 +380,7 @@
 		DE5C00070000000000000001 /* Desk */ = {
 			isa = PBXGroup;
 			children = (
+				DE5C000D0000000000000001 /* AppIcon.icon */,
 				DE5C00040000000000000001 /* DeskBridge.h */,
 				DE5C00050000000000000001 /* DeskBridge.m */,
 				DE5C00080000000000000001 /* DeskHosts.h */,
@@ -846,6 +849,7 @@
 				FB290CFE19B2C406004C83CF /* InfoPlist.strings in Resources */,
 				FB290E7B19B38036004C83CF /* iPhone.storyboard in Resources */,
 				FB290D0919B2C406004C83CF /* Images.xcassets in Resources */,
+				DE5C000E0000000000000001 /* AppIcon.icon in Resources */,
 				FB89463819F6473800339C8A /* Launch Screen.xib in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
