@@ -19,6 +19,7 @@ final class HandleButton: UIView {
 
     private let surface = GlassSurface(cornerRadius: HandleButton.size / 2)
     private var idleTimer: Timer?
+    private var isDragging = false
 
     init() {
         super.init(frame: CGRect(x: 0, y: 0, width: Self.size, height: Self.size))
@@ -54,6 +55,7 @@ final class HandleButton: UIView {
 
     /// Puts the button at its saved position, or the top right corner, inside `host`.
     func place(in host: UIView) {
+        guard !isDragging else { return }
         let limits = Self.limits(in: host)
         let wanted = DeskDefaults.handlePosition ?? CGPoint(x: limits.maxX, y: limits.minY)
         center = Self.resting(wanted, limits: limits)
@@ -78,6 +80,8 @@ final class HandleButton: UIView {
         guard let host = superview else { return }
         wake()
         switch pan.state {
+        case .began:
+            isDragging = true
         case .changed:
             let move = pan.translation(in: host)
             pan.setTranslation(.zero, in: host)
@@ -86,7 +90,8 @@ final class HandleButton: UIView {
                 x: min(max(center.x + move.x, bounds.minX), bounds.maxX),
                 y: min(max(center.y + move.y, bounds.minY), bounds.maxY))
             onMove?()
-        case .ended, .cancelled:
+        case .ended, .cancelled, .failed:
+            isDragging = false
             let target = Self.resting(center, limits: Self.limits(in: host))
             DeskDefaults.handlePosition = target
             guard !UIAccessibility.isReduceMotionEnabled else {
