@@ -6,7 +6,7 @@ import json
 import os
 
 BUNDLE_ID = "dev.moonlightdesk.app"
-ICON_PATH = "Limelight/Images.xcassets/AppIcon.appiconset/1024x%20icon.png"
+ICON_PATH = "Limelight/Images.xcassets/AppIcon.appiconset/icon-1024.png"
 
 
 def build_source(owner, version, ipa_size, now):
